@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection - users can only access their own profile
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Posts collection - users can only access their own posts
+    match /posts/{postId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Projects collection - users can only access their own projects
+    match /projects/{projectId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Tasks collection - users can only access their own tasks
+    match /tasks/{taskId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Availability collection - users can only access their own schedules
+    match /availability/{scheduleId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null 
+                   && request.auth.uid == request.resource.data.userId
+                   && request.resource.data.userId is string
+                   && request.resource.data.name is string
+                   && request.resource.data.timeBlocks is list;
+      
+      // Additional validation for availability documents
+      allow update: if request.auth != null 
+                   && request.auth.uid == resource.data.userId
+                   && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Analytics collection - users can only access their own analytics
+    match /analytics/{analyticsId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Templates collection - public read access, restricted write access
+    match /availability_templates/{templateId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == resource.data.createdBy;
+      allow create: if request.auth != null 
+                   && request.auth.uid == request.resource.data.createdBy
+                   && request.resource.data.name is string
+                   && request.resource.data.timeBlocks is list;
+    }
+
+    // Default deny rule for any other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

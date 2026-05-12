@@ -1,0 +1,4575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horizon AI Chat Interface - Professional Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Color Palette */
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #3b82f6;
+            --secondary: #64748b;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --success: #22c55e;
+            --border: #475569;
+            --border-light: #64748b;
+            
+            /* Typography */
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+            
+            /* Spacing */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            
+            /* Border Radius */
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            
+            /* Transitions */
+            --transition-fast: 150ms ease-in-out;
+            --transition-normal: 200ms ease-in-out;
+            --transition-slow: 300ms ease-in-out;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: var(--radius-md);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-light);
+        }
+
+        /* Main Layout */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: var(--spacing-md) var(--spacing-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-light);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            background: var(--background);
+            border-right: 1px solid var(--border);
+        }
+
+        .chat-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .chat-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .chat-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .message {
+            display: flex;
+            gap: var(--spacing-md);
+            animation: messageSlideIn 0.3s ease-out;
+        }
+
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary);
+            color: white;
+        }
+
+        .message.assistant .message-avatar {
+            background: var(--accent);
+            color: white;
+        }
+
+        .message-content {
+            flex: 1;
+            max-width: 80%;
+        }
+
+        .message-bubble {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-bubble {
+            background: var(--primary);
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.assistant .message-bubble {
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: var(--spacing-xs);
+            text-align: right;
+        }
+
+        .message.assistant .message-time {
+            text-align: left;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all var(--transition-normal);
+        }
+
+        .typing-indicator.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typingPulse 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingPulse {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Chat Input */
+        .chat-input-container {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md) var(--spacing-lg);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            transition: all var(--transition-normal);
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-family);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--surface-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border);
+            transform: translateY(-1px);
+        }
+
+        .btn-icon {
+            padding: var(--spacing-sm);
+            width: 40px;
+            height: 40px;
+        }
+
+        /* Code Editor Panel */
+        .code-panel {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            background: var(--background);
+        }
+
+        .code-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .code-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .code-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .code-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .code-tabs {
+            display: flex;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-family);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            border-bottom: 2px solid transparent;
+        }
+
+        .code-tab.active {
+            color: var(--primary-light);
+            border-bottom-color: var(--primary);
+        }
+
+        .code-tab:hover:not(.active) {
+            color: var(--text-secondary);
+            background: var(--background);
+        }
+
+        .code-editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .code-editor {
+            flex: 1;
+            background: var(--background);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            padding: var(--spacing-lg);
+            border: none;
+            outline: none;
+            resize: none;
+            tab-size: 2;
+        }
+
+        .code-editor::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Code Preview */
+        .code-preview {
+            flex: 1;
+            background: white;
+            border: none;
+            width: 100%;
+        }
+
+        .preview-error {
+            padding: var(--spacing-lg);
+            background: var(--error);
+            color: white;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+        }
+
+        /* Settings Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-2xl);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-xl);
+            transform: scale(0.9);
+            transition: all var(--transition-normal);
+        }
+
+        .modal-overlay.visible .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: var(--spacing-xs);
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: var(--background);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 0.875rem;
+            transition: all var(--transition-normal);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: var(--spacing-xs);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+            margin-top: var(--spacing-xl);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .chat-panel,
+            .code-panel {
+                width: 100%;
+                height: 50vh;
+            }
+
+            .header {
+                padding: var(--spacing-md);
+            }
+
+            .modal {
+                margin: var(--spacing-md);
+                width: calc(100% - 2rem);
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Syntax Highlighting */
+        .code-highlight {
+            font-family: var(--font-mono);
+            background: var(--surface);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .code-highlight .keyword {
+            color: #c792ea;
+        }
+
+        .code-highlight .string {
+            color: #c3e88d;
+        }
+
+        .code-highlight .number {
+            color: #f78c6c;
+        }
+
+        .code-highlight .comment {
+            color: #546e7a;
+            font-style: italic;
+        }
+
+        .code-highlight .function {
+            color: #82aaff;
+        }
+
+        .code-highlight .variable {
+            color: #eeffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <div class="logo-icon">H</div>
+                    <span>Horizon AI</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-secondary btn-icon" id="settingsBtn" title="Settings">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m17-4a4 4 0 0 1-8 0 4 4 0 0 1 8 0zM7 21a4 4 0 0 1-8 0 4 4 0 0 1 8 0z"></path>
+                    </svg>
+                </button>
+                <button class="btn btn-secondary" id="clearChatBtn">
+                    Clear Chat
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Chat Panel -->
+            <div class="chat-panel">
+                <div class="chat-header">
+                    <h2 class="chat-title">AI Conversation</h2>
+                    <p class="chat-subtitle">Powered by OpenRouter Horizon</p>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Messages will be dynamically inserted here -->
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="message-avatar">
+                        <span>AI</span>
+                    </div>
+                    <div>
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <textarea 
+                            class="chat-input" 
+                            id="chatInput" 
+                            placeholder="Type your message here... (Shift+Enter for new line)"
+                            rows="1"
+                        ></textarea>
+                        <button class="btn btn-primary btn-icon" id="sendBtn" title="Send Message">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22,2 15,22 11,13 2,9"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Editor Panel -->
+            <div class="code-panel">
+                <div class="code-header">
+                    <h2 class="code-title">Code Canvas</h2>
+                    <div class="code-actions">
+                        <button class="btn btn-secondary" id="runCodeBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5,3 19,12 5,21"></polygon>
+                            </svg>
+                            Run
+                        </button>
+                        <button class="btn btn-secondary" id="clearCodeBtn">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="code-content">
+                    <div class="code-tabs">
+                        <button class="code-tab active" data-tab="html">HTML</button>
+                        <button class="code-tab" data-tab="css">CSS</button>
+                        <button class="code-tab" data-tab="js">JavaScript</button>
+                        <button class="code-tab" data-tab="preview">Preview</button>
+                    </div>
+
+                    <div class="code-editor-container">
+                        <textarea 
+                            class="code-editor" 
+                            id="htmlEditor"
+                            placeholder="Enter your HTML code here..."
+                            spellcheck="false"
+                        ></textarea>
+                        <textarea 
+                            class="code-editor hidden" 
+                            id="cssEditor"
+                            placeholder="Enter your CSS code here..."
+                            spellcheck="false"
+                        ></textarea>
+                        <textarea 
+                            class="code-editor hidden" 
+                            id="jsEditor"
+                            placeholder="Enter your JavaScript code here..."
+                            spellcheck="false"
+                        ></textarea>
+                        <iframe 
+                            class="code-preview hidden" 
+                            id="codePreview"
+                            sandbox="allow-scripts"
+                        ></iframe>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Settings</h3>
+                <button class="modal-close" id="closeSettingsBtn">&times;</button>
+            </div>
+            
+            <form id="settingsForm">
+                <div class="form-group">
+                    <label for="apiKeyInput" class="form-label">OpenRouter API Key</label>
+                    <input 
+                        type="password" 
+                        id="apiKeyInput" 
+                        class="form-input" 
+                        placeholder="Enter your OpenRouter API key"
+                        required
+                    >
+                    <div class="form-help">
+                        ⚠️ <strong>Security Warning:</strong> API keys stored in browser are visible to anyone with access to your device. 
+                        For production use, implement a backend proxy to secure your API key.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="modelSelect" class="form-label">AI Model</label>
+                    <select id="modelSelect" class="form-input">
+                        <option value="openrouter/horizon-beta">Horizon Beta (Recommended)</option>
+                        <option value="openai/gpt-4">GPT-4</option>
+                        <option value="anthropic/claude-3-sonnet">Claude 3 Sonnet</option>
+                        <option value="google/gemini-pro">Gemini Pro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="siteUrlInput" class="form-label">Site URL (Optional)</label>
+                    <input 
+                        type="url" 
+                        id="siteUrlInput" 
+                        class="form-input" 
+                        placeholder="https://yoursite.com"
+                    >
+                    <div class="form-help">Used for OpenRouter rankings and attribution</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="siteNameInput" class="form-label">Site Name (Optional)</label>
+                    <input 
+                        type="text" 
+                        id="siteNameInput" 
+                        class="form-input" 
+                        placeholder="Your Site Name"
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Application State Management
+        class AppState {
+            constructor() {
+                this.state = {
+                    // API Configuration
+                    apiKey: localStorage.getItem('horizon_api_key') || '',
+                    apiBaseUrl: 'https://openrouter.ai/api/v1',
+                    model: localStorage.getItem('horizon_model') || 'openrouter/horizon-beta',
+                    siteUrl: localStorage.getItem('horizon_site_url') || '',
+                    siteName: localStorage.getItem('horizon_site_name') || 'Horizon AI Chat',
+                    
+                    // Chat State
+                    messages: JSON.parse(localStorage.getItem('horizon_messages') || '[]'),
+                    isTyping: false,
+                    currentInput: '',
+                    
+                    // Code Editor State
+                    htmlCode: localStorage.getItem('horizon_html_code') || '',
+                    cssCode: localStorage.getItem('horizon_css_code') || '',
+                    jsCode: localStorage.getItem('horizon_js_code') || '',
+                    activeTab: 'html',
+                    
+                    // UI State
+                    showSettings: false
+                };
+                
+                this.listeners = [];
+            }
+
+            setState(updates) {
+                const prevState = { ...this.state };
+                this.state = { ...this.state, ...updates };
+                
+                // Persist certain state to localStorage
+                this.persistState();
+                
+                // Notify listeners
+                this.listeners.forEach(listener => listener(this.state, prevState));
+            }
+
+            getState() {
+                return this.state;
+            }
+
+            subscribe(listener) {
+                this.listeners.push(listener);
+                return () => {
+                    this.listeners = this.listeners.filter(l => l !== listener);
+                };
+            }
+
+            persistState() {
+                const { apiKey, model, siteUrl, siteName, messages, htmlCode, cssCode, jsCode } = this.state;
+                
+                localStorage.setItem('horizon_api_key', apiKey);
+                localStorage.setItem('horizon_model', model);
+                localStorage.setItem('horizon_site_url', siteUrl);
+                localStorage.setItem('horizon_site_name', siteName);
+                localStorage.setItem('horizon_messages', JSON.stringify(messages));
+                localStorage.setItem('horizon_html_code', htmlCode);
+                localStorage.setItem('horizon_css_code', cssCode);
+                localStorage.setItem('horizon_js_code', jsCode);
+            }
+        }
+
+        // API Service
+        class APIService {
+            constructor(appState) {
+                this.appState = appState;
+            }
+
+            async sendMessage(message) {
+                const state = this.appState.getState();
+                
+                if (!state.apiKey) {
+                    throw new Error('API key is required. Please configure it in settings.');
+                }
+
+                const headers = {
+                    'Authorization': `Bearer ${state.apiKey}`,
+                    'Content-Type': 'application/json'
+                };
+
+                if (state.siteUrl) {
+                    headers['HTTP-Referer'] = state.siteUrl;
+                }
+
+                if (state.siteName) {
+                    headers['X-Title'] = state.siteName;
+                }
+
+                const requestBody = {
+                    model: state.model,
+                    messages: [
+                        ...state.messages.map(msg => ({
+                            role: msg.role,
+                            content: msg.content
+                        })),
+                        {
+                            role: 'user',
+                            content: message
+                        }
+                    ],
+                    stream: true
+                };
+
+                const response = await fetch(`${state.apiBaseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                return response;
+            }
+
+            async *streamResponse(response) {
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                try {
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        
+                        if (done) break;
+                        
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop() || '';
+
+                        for (const line of lines) {
+                            if (line.startsWith('data: ')) {
+                                const data = line.slice(6);
+                                
+                                if (data === '[DONE]') {
+                                    return;
+                                }
+
+                                try {
+                                    const parsed = JSON.parse(data);
+                                    const content = parsed.choices?.[0]?.delta?.content;
+                                    
+                                    if (content) {
+                                        yield content;
+                                    }
+                                } catch (e) {
+                                    console.warn('Failed to parse SSE data:', data);
+                                }
+                            }
+                        }
+                    }
+                } finally {
+                    reader.releaseLock();
+                }
+            }
+        }
+
+        // UI Components
+        class ChatUI {
+            constructor(appState, apiService) {
+                this.appState = appState;
+                this.apiService = apiService;
+                this.elements = {
+                    chatMessages: document.getElementById('chatMessages'),
+                    chatInput: document.getElementById('chatInput'),
+                    sendBtn: document.getElementById('sendBtn'),
+                    clearChatBtn: document.getElementById('clearChatBtn'),
+                    typingIndicator: document.getElementById('typingIndicator')
+                };
+                
+                this.initializeEventListeners();
+                this.renderMessages();
+            }
+
+            initializeEventListeners() {
+                // Send message on button click
+                this.elements.sendBtn.addEventListener('click', () => this.sendMessage());
+                
+                // Send message on Enter (but not Shift+Enter)
+                this.elements.chatInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                // Auto-resize textarea
+                this.elements.chatInput.addEventListener('input', () => {
+                    this.autoResizeTextarea(this.elements.chatInput);
+                });
+
+                // Clear chat
+                this.elements.clearChatBtn.addEventListener('click', () => {
+                    this.appState.setState({ messages: [] });
+                    this.renderMessages();
+                });
+
+                // Subscribe to state changes
+                this.appState.subscribe((state, prevState) => {
+                    if (state.messages !== prevState.messages) {
+                        this.renderMessages();
+                    }
+                    
+                    if (state.isTyping !== prevState.isTyping) {
+                        this.toggleTypingIndicator(state.isTyping);
+                    }
+                });
+            }
+
+            autoResizeTextarea(textarea) {
+                textarea.style.height = 'auto';
+                textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+            }
+
+            async sendMessage() {
+                const message = this.elements.chatInput.value.trim();
+                
+                if (!message) return;
+
+                const state = this.appState.getState();
+                
+                // Add user message
+                const userMessage = {
+                    id: Date.now(),
+                    role: 'user',
+                    content: message,
+                    timestamp: new Date().toISOString()
+                };
+
+                this.appState.setState({
+                    messages: [...state.messages, userMessage],
+                    isTyping: true
+                });
+
+                // Clear input
+                this.elements.chatInput.value = '';
+                this.autoResizeTextarea(this.elements.chatInput);
+
+                try {
+                    const response = await this.apiService.sendMessage(message);
+                    
+                    // Create assistant message
+                    const assistantMessage = {
+                        id: Date.now() + 1,
+                        role: 'assistant',
+                        content: '',
+                        timestamp: new Date().toISOString()
+                    };
+
+                    const currentMessages = this.appState.getState().messages;
+                    this.appState.setState({
+                        messages: [...currentMessages, assistantMessage]
+                    });
+
+                    // Stream response
+                    let fullContent = '';
+                    for await (const chunk of this.apiService.streamResponse(response)) {
+                        fullContent += chunk;
+                        
+                        // Update the last message (assistant message)
+                        const messages = this.appState.getState().messages;
+                        const updatedMessages = [...messages];
+                        updatedMessages[updatedMessages.length - 1] = {
+                            ...updatedMessages[updatedMessages.length - 1],
+                            content: fullContent
+                        };
+                        
+                        this.appState.setState({ messages: updatedMessages });
+                    }
+
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    
+                    // Add error message
+                    const errorMessage = {
+                        id: Date.now() + 2,
+                        role: 'assistant',
+                        content: `❌ Error: ${error.message}`,
+                        timestamp: new Date().toISOString(),
+                        isError: true
+                    };
+
+                    const currentMessages = this.appState.getState().messages;
+                    this.appState.setState({
+                        messages: [...currentMessages, errorMessage]
+                    });
+                } finally {
+                    this.appState.setState({ isTyping: false });
+                }
+            }
+
+            renderMessages() {
+                const { messages } = this.appState.getState();
+                
+                this.elements.chatMessages.innerHTML = '';
+
+                messages.forEach(message => {
+                    const messageElement = this.createMessageElement(message);
+                    this.elements.chatMessages.appendChild(messageElement);
+                });
+
+                // Scroll to bottom
+                this.elements.chatMessages.scrollTop = this.elements.chatMessages.scrollHeight;
+            }
+
+            createMessageElement(message) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${message.role}`;
+
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar';
+                avatar.textContent = message.role === 'user' ? 'U' : 'AI';
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                
+                if (message.isError) {
+                    bubble.style.background = 'var(--error)';
+                    bubble.style.color = 'white';
+                }
+
+                // Process content for code highlighting
+                bubble.innerHTML = this.processMessageContent(message.content);
+
+                const time = document.createElement('div');
+                time.className = 'message-time';
+                time.textContent = new Date(message.timestamp).toLocaleTimeString();
+
+                contentDiv.appendChild(bubble);
+                contentDiv.appendChild(time);
+
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(contentDiv);
+
+                return messageDiv;
+            }
+
+            processMessageContent(content) {
+                // Basic markdown-like processing
+                let processed = content
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`([^`]+)`/g, '<code style="background: var(--surface); padding: 2px 4px; border-radius: 3px; font-family: var(--font-mono);">$1</code>')
+                    .replace(/\n/g, '<br>');
+
+                // Handle code blocks
+                processed = processed.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+                    return `<div class="code-highlight"><pre><code>${this.escapeHtml(code)}</code></pre></div>`;
+                });
+
+                return processed;
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            toggleTypingIndicator(show) {
+                this.elements.typingIndicator.classList.toggle('visible', show);
+                
+                if (show) {
+                    this.elements.chatMessages.scrollTop = this.elements.chatMessages.scrollHeight;
+                }
+            }
+        }
+
+        // Code Editor UI
+        class CodeEditorUI {
+            constructor(appState) {
+                this.appState = appState;
+                this.elements = {
+                    htmlEditor: document.getElementById('htmlEditor'),
+                    cssEditor: document.getElementById('cssEditor'),
+                    jsEditor: document.getElementById('jsEditor'),
+                    codePreview: document.getElementById('codePreview'),
+                    runCodeBtn: document.getElementById('runCodeBtn'),
+                    clearCodeBtn: document.getElementById('clearCodeBtn'),
+                    tabs: document.querySelectorAll('.code-tab')
+                };
+                
+                this.initializeEventListeners();
+                this.loadSavedCode();
+                this.updatePreview();
+            }
+
+            initializeEventListeners() {
+                // Tab switching
+                this.elements.tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const tabName = tab.dataset.tab;
+                        this.switchTab(tabName);
+                    });
+                });
+
+                // Code editors
+                this.elements.htmlEditor.addEventListener('input', () => {
+                    this.appState.setState({ htmlCode: this.elements.htmlEditor.value });
+                    this.updatePreview();
+                });
+
+                this.elements.cssEditor.addEventListener('input', () => {
+                    this.appState.setState({ cssCode: this.elements.cssEditor.value });
+                    this.updatePreview();
+                });
+
+                this.elements.jsEditor.addEventListener('input', () => {
+                    this.appState.setState({ jsCode: this.elements.jsEditor.value });
+                    this.updatePreview();
+                });
+
+                // Buttons
+                this.elements.runCodeBtn.addEventListener('click', () => {
+                    this.updatePreview();
+                    this.switchTab('preview');
+                });
+
+                this.elements.clearCodeBtn.addEventListener('click', () => {
+                    if (confirm('Are you sure you want to clear all code?')) {
+                        this.elements.htmlEditor.value = '';
+                        this.elements.cssEditor.value = '';
+                        this.elements.jsEditor.value = '';
+                        this.appState.setState({
+                            htmlCode: '',
+                            cssCode: '',
+                            jsCode: ''
+                        });
+                        this.updatePreview();
+                    }
+                });
+
+                // Tab key handling for proper indentation
+                [this.elements.htmlEditor, this.elements.cssEditor, this.elements.jsEditor].forEach(editor => {
+                    editor.addEventListener('keydown', (e) => {
+                        if (e.key === 'Tab') {
+                            e.preventDefault();
+                            const start = editor.selectionStart;
+                            const end = editor.selectionEnd;
+                            
+                            editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+                            editor.selectionStart = editor.selectionEnd = start + 2;
+                        }
+                    });
+                });
+            }
+
+            loadSavedCode() {
+                const state = this.appState.getState();
+                this.elements.htmlEditor.value = state.htmlCode;
+                this.elements.cssEditor.value = state.cssCode;
+                this.elements.jsEditor.value = state.jsCode;
+            }
+
+            switchTab(tabName) {
+                // Update tab buttons
+                this.elements.tabs.forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.tab === tabName);
+                });
+
+                // Show/hide editors and preview
+                this.elements.htmlEditor.classList.toggle('hidden', tabName !== 'html');
+                this.elements.cssEditor.classList.toggle('hidden', tabName !== 'css');
+                this.elements.jsEditor.classList.toggle('hidden', tabName !== 'js');
+                this.elements.codePreview.classList.toggle('hidden', tabName !== 'preview');
+
+                this.appState.setState({ activeTab: tabName });
+            }
+
+            updatePreview() {
+                const state = this.appState.getState();
+                const { htmlCode, cssCode, jsCode } = state;
+
+                const previewContent = `
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>Preview</title>
+                        <style>
+                            body {
+                                margin: 0;
+                                padding: 20px;
+                                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                            }
+                            ${cssCode}
+                        </style>
+                    </head>
+                    <body>
+                        ${htmlCode}
+                        <script>
+                            try {
+                                ${jsCode}
+                            } catch (error) {
+                                console.error('JavaScript Error:', error);
+                                document.body.innerHTML += '<div style="background: #ff4444; color: white; padding: 10px; margin: 10px 0; border-radius: 4px;"><strong>JavaScript Error:</strong> ' + error.message + '</div>';
+                            }
+                        </script>
+                    </body>
+                    </html>
+                `;
+
+                // Update iframe
+                const blob = new Blob([previewContent], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                this.elements.codePreview.src = url;
+
+                // Clean up previous URL
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+        }
+
+        // Settings UI
+        class SettingsUI {
+            constructor(appState) {
+                this.appState = appState;
+                this.elements = {
+                    settingsBtn: document.getElementById('settingsBtn'),
+                    settingsModal: document.getElementById('settingsModal'),
+                    closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+                    cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+                    settingsForm: document.getElementById('settingsForm'),
+                    apiKeyInput: document.getElementById('apiKeyInput'),
+                    modelSelect: document.getElementById('modelSelect'),
+                    siteUrlInput: document.getElementById('siteUrlInput'),
+                    siteNameInput: document.getElementById('siteNameInput')
+                };
+                
+                this.initializeEventListeners();
+                this.loadSettings();
+            }
+
+            initializeEventListeners() {
+                // Open settings
+                this.elements.settingsBtn.addEventListener('click', () => {
+                    this.showSettings();
+                });
+
+                // Close settings
+                this.elements.closeSettingsBtn.addEventListener('click', () => {
+                    this.hideSettings();
+                });
+
+                this.elements.cancelSettingsBtn.addEventListener('click', () => {
+                    this.hideSettings();
+                });
+
+                // Close on overlay click
+                this.elements.settingsModal.addEventListener('click', (e) => {
+                    if (e.target === this.elements.settingsModal) {
+                        this.hideSettings();
+                    }
+                });
+
+                // Save settings
+                this.elements.settingsForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveSettings();
+                });
+
+                // ESC key to close
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && this.appState.getState().showSettings) {
+                        this.hideSettings();
+                    }
+                });
+            }
+
+            showSettings() {
+                this.loadSettings();
+                this.appState.setState({ showSettings: true });
+                this.elements.settingsModal.classList.add('visible');
+                this.elements.apiKeyInput.focus();
+            }
+
+            hideSettings() {
+                this.appState.setState({ showSettings: false });
+                this.elements.settingsModal.classList.remove('visible');
+            }
+
+            loadSettings() {
+                const state = this.appState.getState();
+                this.elements.apiKeyInput.value = state.apiKey;
+                this.elements.modelSelect.value = state.model;
+                this.elements.siteUrlInput.value = state.siteUrl;
+                this.elements.siteNameInput.value = state.siteName;
+            }
+
+            saveSettings() {
+                const apiKey = this.elements.apiKeyInput.value.trim();
+                const model = this.elements.modelSelect.value;
+                const siteUrl = this.elements.siteUrlInput.value.trim();
+                const siteName = this.elements.siteNameInput.value.trim();
+
+                if (!apiKey) {
+                    alert('API Key is required!');
+                    return;
+                }
+
+                this.appState.setState({
+                    apiKey,
+                    model,
+                    siteUrl,
+                    siteName
+                });
+
+                this.hideSettings();
+                
+                // Show success message
+                this.showNotification('Settings saved successfully!', 'success');
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? 'var(--success)' : 'var(--primary)'};
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: 6px;
+                    box-shadow: var(--shadow-lg);
+                    z-index: 10000;
+                    animation: slideInRight 0.3s ease-out;
+                `;
+                notification.textContent = message;
+
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease-in forwards';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+        }
+
+        // Application Initialization
+        class HorizonApp {
+            constructor() {
+                this.appState = new AppState();
+                this.apiService = new APIService(this.appState);
+                
+                // Initialize UI components
+                this.chatUI = new ChatUI(this.appState, this.apiService);
+                this.codeEditorUI = new CodeEditorUI(this.appState);
+                this.settingsUI = new SettingsUI(this.appState);
+                
+                this.initializeApp();
+            }
+
+            initializeApp() {
+                // Add CSS animations
+                this.addDynamicStyles();
+                
+                // Show welcome message if no API key
+                const state = this.appState.getState();
+                if (!state.apiKey) {
+                    setTimeout(() => {
+                        this.settingsUI.showSettings();
+                    }, 1000);
+                }
+
+                // Add sample code if empty
+                if (!state.htmlCode && !state.cssCode && !state.jsCode) {
+                    this.addSampleCode();
+                }
+
+                console.log('🚀 Horizon AI Chat Interface initialized successfully!');
+            }
+
+            addDynamicStyles() {
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideInRight {
+                        from {
+                            transform: translateX(100%);
+                            opacity: 0;
+                        }
+                        to {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                    }
+
+                    @keyframes slideOutRight {
+                        from {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                        to {
+                            transform: translateX(100%);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            addSampleCode() {
+                const sampleHTML = `<div class="container">
+    <h1>Welcome to Horizon AI</h1>
+    <p>This is a sample HTML page. Try editing the code!</p>
+    <button onclick="showAlert()">Click Me!</button>
+    <div class="animated-box"></div>
+</div>`;
+
+                const sampleCSS = `.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    color: #2563eb;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 20px 0;
+}
+
+button:hover {
+    background: #059669;
+    transform: translateY(-2px);
+    transition: all 0.2s;
+}
+
+.animated-box {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(45deg, #2563eb, #10b981);
+    margin: 20px auto;
+    border-radius: 10px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}`;
+
+                const sampleJS = `function showAlert() {
+    alert('Hello from Horizon AI! 🚀');
+}
+
+// Add some interactive behavior
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Page loaded successfully!');
+    
+    // Add click event to animated box
+    const box = document.querySelector('.animated-box');
+    if (box) {
+        box.addEventListener('click', function() {
+            this.style.background = 'linear-gradient(45deg, #' + 
+                Math.floor(Math.random()*16777215).toString(16) + ', #' +
+                Math.floor(Math.random()*16777215).toString(16) + ')';
+        });
+    }
+});`;
+
+                this.appState.setState({
+                    htmlCode: sampleHTML,
+                    cssCode: sampleCSS,
+                    jsCode: sampleJS
+                });
+
+                // Update the editors
+                this.codeEditorUI.loadSavedCode();
+                this.codeEditorUI.updatePreview();
+            }
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.horizonApp = new HorizonApp();
+        });
+
+        // Global error handling
+        window.addEventListener('error', (e) => {
+            console.error('Global error:', e.error);
+        });
+
+        window.addEventListener('unhandledrejection', (e) => {
+            console.error('Unhandled promise rejection:', e.reason);
+        });
+    </script>
+</body>
+</html>
+
+
+        // Advanced Features and Extensions
+
+        // Theme Manager
+        class ThemeManager {
+            constructor(appState) {
+                this.appState = appState;
+                this.themes = {
+                    dark: {
+                        name: 'Dark',
+                        colors: {
+                            primary: '#2563eb',
+                            primaryHover: '#1d4ed8',
+                            primaryLight: '#3b82f6',
+                            secondary: '#64748b',
+                            background: '#0f172a',
+                            surface: '#1e293b',
+                            surfaceLight: '#334155',
+                            textPrimary: '#f8fafc',
+                            textSecondary: '#cbd5e1',
+                            textMuted: '#94a3b8',
+                            accent: '#10b981',
+                            accentHover: '#059669',
+                            error: '#ef4444',
+                            warning: '#f59e0b',
+                            success: '#22c55e',
+                            border: '#475569',
+                            borderLight: '#64748b'
+                        }
+                    },
+                    light: {
+                        name: 'Light',
+                        colors: {
+                            primary: '#2563eb',
+                            primaryHover: '#1d4ed8',
+                            primaryLight: '#3b82f6',
+                            secondary: '#64748b',
+                            background: '#ffffff',
+                            surface: '#f8fafc',
+                            surfaceLight: '#f1f5f9',
+                            textPrimary: '#0f172a',
+                            textSecondary: '#334155',
+                            textMuted: '#64748b',
+                            accent: '#10b981',
+                            accentHover: '#059669',
+                            error: '#ef4444',
+                            warning: '#f59e0b',
+                            success: '#22c55e',
+                            border: '#e2e8f0',
+                            borderLight: '#cbd5e1'
+                        }
+                    },
+                    blue: {
+                        name: 'Ocean Blue',
+                        colors: {
+                            primary: '#0ea5e9',
+                            primaryHover: '#0284c7',
+                            primaryLight: '#38bdf8',
+                            secondary: '#64748b',
+                            background: '#0c1222',
+                            surface: '#1e293b',
+                            surfaceLight: '#334155',
+                            textPrimary: '#f0f9ff',
+                            textSecondary: '#bae6fd',
+                            textMuted: '#7dd3fc',
+                            accent: '#06b6d4',
+                            accentHover: '#0891b2',
+                            error: '#ef4444',
+                            warning: '#f59e0b',
+                            success: '#22c55e',
+                            border: '#475569',
+                            borderLight: '#64748b'
+                        }
+                    },
+                    purple: {
+                        name: 'Royal Purple',
+                        colors: {
+                            primary: '#8b5cf6',
+                            primaryHover: '#7c3aed',
+                            primaryLight: '#a78bfa',
+                            secondary: '#64748b',
+                            background: '#1a0b2e',
+                            surface: '#2d1b69',
+                            surfaceLight: '#3730a3',
+                            textPrimary: '#f3e8ff',
+                            textSecondary: '#ddd6fe',
+                            textMuted: '#c4b5fd',
+                            accent: '#ec4899',
+                            accentHover: '#db2777',
+                            error: '#ef4444',
+                            warning: '#f59e0b',
+                            success: '#22c55e',
+                            border: '#475569',
+                            borderLight: '#64748b'
+                        }
+                    }
+                };
+                
+                this.currentTheme = localStorage.getItem('horizon_theme') || 'dark';
+                this.applyTheme(this.currentTheme);
+            }
+
+            applyTheme(themeName) {
+                const theme = this.themes[themeName];
+                if (!theme) return;
+
+                const root = document.documentElement;
+                Object.entries(theme.colors).forEach(([key, value]) => {
+                    const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+                    root.style.setProperty(`--${cssVar}`, value);
+                });
+
+                this.currentTheme = themeName;
+                localStorage.setItem('horizon_theme', themeName);
+                
+                // Dispatch theme change event
+                window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: themeName } }));
+            }
+
+            getAvailableThemes() {
+                return Object.keys(this.themes).map(key => ({
+                    key,
+                    name: this.themes[key].name
+                }));
+            }
+
+            getCurrentTheme() {
+                return this.currentTheme;
+            }
+        }
+
+        // Export/Import Manager
+        class ExportImportManager {
+            constructor(appState) {
+                this.appState = appState;
+            }
+
+            exportChat() {
+                const state = this.appState.getState();
+                const exportData = {
+                    messages: state.messages,
+                    exportDate: new Date().toISOString(),
+                    version: '1.0'
+                };
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `horizon-chat-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                URL.revokeObjectURL(url);
+            }
+
+            exportCode() {
+                const state = this.appState.getState();
+                const exportData = {
+                    html: state.htmlCode,
+                    css: state.cssCode,
+                    javascript: state.jsCode,
+                    exportDate: new Date().toISOString(),
+                    version: '1.0'
+                };
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `horizon-code-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                URL.revokeObjectURL(url);
+            }
+
+            exportFullProject() {
+                const state = this.appState.getState();
+                const exportData = {
+                    messages: state.messages,
+                    code: {
+                        html: state.htmlCode,
+                        css: state.cssCode,
+                        javascript: state.jsCode
+                    },
+                    settings: {
+                        model: state.model,
+                        siteUrl: state.siteUrl,
+                        siteName: state.siteName
+                    },
+                    exportDate: new Date().toISOString(),
+                    version: '1.0'
+                };
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `horizon-project-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                URL.revokeObjectURL(url);
+            }
+
+            async importData(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            resolve(data);
+                        } catch (error) {
+                            reject(new Error('Invalid JSON file'));
+                        }
+                    };
+                    
+                    reader.onerror = () => reject(new Error('Failed to read file'));
+                    reader.readAsText(file);
+                });
+            }
+
+            async importChat(file) {
+                try {
+                    const data = await this.importData(file);
+                    
+                    if (data.messages && Array.isArray(data.messages)) {
+                        this.appState.setState({ messages: data.messages });
+                        return true;
+                    } else {
+                        throw new Error('Invalid chat export format');
+                    }
+                } catch (error) {
+                    console.error('Import chat error:', error);
+                    throw error;
+                }
+            }
+
+            async importCode(file) {
+                try {
+                    const data = await this.importData(file);
+                    
+                    if (data.html !== undefined || data.css !== undefined || data.javascript !== undefined) {
+                        this.appState.setState({
+                            htmlCode: data.html || '',
+                            cssCode: data.css || '',
+                            jsCode: data.javascript || ''
+                        });
+                        return true;
+                    } else {
+                        throw new Error('Invalid code export format');
+                    }
+                } catch (error) {
+                    console.error('Import code error:', error);
+                    throw error;
+                }
+            }
+
+            async importFullProject(file) {
+                try {
+                    const data = await this.importData(file);
+                    
+                    const updates = {};
+                    
+                    if (data.messages && Array.isArray(data.messages)) {
+                        updates.messages = data.messages;
+                    }
+                    
+                    if (data.code) {
+                        updates.htmlCode = data.code.html || '';
+                        updates.cssCode = data.code.css || '';
+                        updates.jsCode = data.code.javascript || '';
+                    }
+                    
+                    if (data.settings) {
+                        if (data.settings.model) updates.model = data.settings.model;
+                        if (data.settings.siteUrl) updates.siteUrl = data.settings.siteUrl;
+                        if (data.settings.siteName) updates.siteName = data.settings.siteName;
+                    }
+                    
+                    this.appState.setState(updates);
+                    return true;
+                } catch (error) {
+                    console.error('Import project error:', error);
+                    throw error;
+                }
+            }
+        }
+
+        // Code Templates Manager
+        class CodeTemplatesManager {
+            constructor(appState) {
+                this.appState = appState;
+                this.templates = {
+                    'basic-webpage': {
+                        name: 'Basic Webpage',
+                        description: 'A simple HTML page with basic styling',
+                        html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Webpage</title>
+</head>
+<body>
+    <header>
+        <h1>Welcome to My Website</h1>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section id="home">
+            <h2>Home Section</h2>
+            <p>This is the home section of my website.</p>
+        </section>
+        
+        <section id="about">
+            <h2>About Section</h2>
+            <p>Learn more about me and my work.</p>
+        </section>
+        
+        <section id="contact">
+            <h2>Contact Section</h2>
+            <p>Get in touch with me.</p>
+        </section>
+    </main>
+    
+    <footer>
+        <p>&copy; 2024 My Website. All rights reserved.</p>
+    </footer>
+</body>
+</html>`,
+                        css: `* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+
+header {
+    background: #2c3e50;
+    color: white;
+    padding: 1rem 0;
+    text-align: center;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+nav li {
+    margin: 0 1rem;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+nav a:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+main {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+section {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #f4f4f4;
+    border-radius: 8px;
+}
+
+footer {
+    background: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 1rem 0;
+    margin-top: 2rem;
+}`,
+                        js: `// Add smooth scrolling for navigation links
+document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// Add fade-in animation for sections
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('section').forEach(section => {
+    section.style.opacity = '0';
+    section.style.transform = 'translateY(20px)';
+    section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(section);
+});
+
+console.log('Website loaded successfully!');`
+                    },
+                    'landing-page': {
+                        name: 'Landing Page',
+                        description: 'A modern landing page with hero section',
+                        html: `<div class="landing-page">
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Build Amazing Things</h1>
+            <p class="hero-subtitle">Create stunning websites with our powerful tools and templates</p>
+            <div class="hero-actions">
+                <button class="btn btn-primary">Get Started</button>
+                <button class="btn btn-secondary">Learn More</button>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="placeholder-image">🚀</div>
+        </div>
+    </header>
+    
+    <section class="features">
+        <div class="container">
+            <h2>Why Choose Us?</h2>
+            <div class="features-grid">
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Fast Performance</h3>
+                    <p>Lightning-fast loading times and optimized performance</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Beautiful Design</h3>
+                    <p>Stunning, modern designs that captivate your audience</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📱</div>
+                    <h3>Mobile Ready</h3>
+                    <p>Fully responsive design that works on all devices</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to Get Started?</h2>
+            <p>Join thousands of satisfied customers</p>
+            <button class="btn btn-primary btn-large">Start Your Journey</button>
+        </div>
+    </section>
+</div>`,
+                        css: `.landing-page {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+
+.hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4rem 2rem;
+    display: flex;
+    align-items: center;
+    min-height: 80vh;
+}
+
+.hero-content {
+    flex: 1;
+    max-width: 600px;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.placeholder-image {
+    font-size: 8rem;
+    opacity: 0.3;
+}
+
+.btn {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #ff6b6b;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #ff5252;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-secondary:hover {
+    background: white;
+    color: #667eea;
+}
+
+.btn-large {
+    padding: 1rem 3rem;
+    font-size: 1.125rem;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.features {
+    padding: 5rem 0;
+    background: #f8f9fa;
+}
+
+.features h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 3rem;
+    color: #2c3e50;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.feature {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.feature:hover {
+    transform: translateY(-5px);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.feature h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: #2c3e50;
+}
+
+.cta {
+    background: #2c3e50;
+    color: white;
+    padding: 4rem 0;
+    text-align: center;
+}
+
+.cta h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.cta p {
+    font-size: 1.25rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem 1rem;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+}`,
+                        js: `// Smooth scrolling for buttons
+document.querySelectorAll('.btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+        // Add ripple effect
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        
+        this.appendChild(ripple);
+        
+        setTimeout(() => {
+            ripple.remove();
+        }, 600);
+    });
+});
+
+// Add ripple effect styles
+const rippleStyles = \`
+.btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(0);
+    animation: ripple-animation 0.6s linear;
+    pointer-events: none;
+}
+
+@keyframes ripple-animation {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+\`;
+
+const styleSheet = document.createElement('style');
+styleSheet.textContent = rippleStyles;
+document.head.appendChild(styleSheet);
+
+// Intersection Observer for animations
+const animateOnScroll = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('animate-in');
+        }
+    });
+}, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+});
+
+// Add animation styles
+const animationStyles = \`
+.feature {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.feature.animate-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.cta {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.cta.animate-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+\`;
+
+const animationStyleSheet = document.createElement('style');
+animationStyleSheet.textContent = animationStyles;
+document.head.appendChild(animationStyleSheet);
+
+// Observe elements for animation
+document.querySelectorAll('.feature, .cta').forEach(el => {
+    animateOnScroll.observe(el);
+});
+
+// Add parallax effect to hero
+window.addEventListener('scroll', () => {
+    const scrolled = window.pageYOffset;
+    const hero = document.querySelector('.hero');
+    if (hero) {
+        hero.style.transform = \`translateY(\${scrolled * 0.5}px)\`;
+    }
+});
+
+console.log('Landing page loaded with animations!');`
+                    },
+                    'dashboard': {
+                        name: 'Dashboard',
+                        description: 'A modern dashboard with charts and widgets',
+                        html: `<div class="dashboard">
+    <header class="dashboard-header">
+        <h1>Analytics Dashboard</h1>
+        <div class="header-actions">
+            <button class="btn btn-outline">Export</button>
+            <button class="btn btn-primary">Refresh</button>
+        </div>
+    </header>
+    
+    <div class="dashboard-grid">
+        <div class="widget stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>Total Users</h3>
+                <div class="stat-number">12,345</div>
+                <div class="stat-change positive">+12% from last month</div>
+            </div>
+        </div>
+        
+        <div class="widget stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <h3>Revenue</h3>
+                <div class="stat-number">$45,678</div>
+                <div class="stat-change positive">+8% from last month</div>
+            </div>
+        </div>
+        
+        <div class="widget stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <h3>Conversion Rate</h3>
+                <div class="stat-number">3.24%</div>
+                <div class="stat-change negative">-2% from last month</div>
+            </div>
+        </div>
+        
+        <div class="widget stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-content">
+                <h3>Page Views</h3>
+                <div class="stat-number">89,123</div>
+                <div class="stat-change positive">+15% from last month</div>
+            </div>
+        </div>
+        
+        <div class="widget chart-widget">
+            <h3>Monthly Revenue</h3>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="widget table-widget">
+            <h3>Recent Activity</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>John Doe</td>
+                            <td>Purchase</td>
+                            <td>2 min ago</td>
+                            <td><span class="status success">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Jane Smith</td>
+                            <td>Sign up</td>
+                            <td>5 min ago</td>
+                            <td><span class="status success">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Bob Johnson</td>
+                            <td>Login</td>
+                            <td>8 min ago</td>
+                            <td><span class="status warning">Pending</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>`,
+                        css: `.dashboard {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f7fa;
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    background: white;
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-header h1 {
+    font-size: 2rem;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn {
+    padding: 0.5rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.btn-outline {
+    background: transparent;
+    color: #6b7280;
+    border: 2px solid #e5e7eb;
+}
+
+.btn-outline:hover {
+    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.widget {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.widget:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f9ff;
+    border-radius: 12px;
+}
+
+.stat-content h3 {
+    margin: 0 0 0.5rem 0;
+    color: #6b7280;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 0.25rem;
+}
+
+.stat-change {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.stat-change.positive {
+    color: #10b981;
+}
+
+.stat-change.negative {
+    color: #ef4444;
+}
+
+.chart-widget {
+    grid-column: span 2;
+}
+
+.chart-widget h3 {
+    margin: 0 0 1rem 0;
+    color: #1f2937;
+    font-size: 1.25rem;
+}
+
+.chart-container {
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9fafb;
+    border-radius: 8px;
+    color: #6b7280;
+    font-size: 1.125rem;
+}
+
+.table-widget {
+    grid-column: span 2;
+}
+
+.table-widget h3 {
+    margin: 0 0 1rem 0;
+    color: #1f2937;
+    font-size: 1.25rem;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    background: #f9fafb;
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.875rem;
+}
+
+td {
+    color: #6b7280;
+}
+
+.status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status.success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media (max-width: 768px) {
+    .dashboard {
+        padding: 1rem;
+    }
+    
+    .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-widget,
+    .table-widget {
+        grid-column: span 1;
+    }
+}`,
+                        js: `// Simulate real-time data updates
+class DashboardManager {
+    constructor() {
+        this.stats = {
+            users: 12345,
+            revenue: 45678,
+            conversionRate: 3.24,
+            pageViews: 89123
+        };
+        
+        this.init();
+    }
+    
+    init() {
+        this.updateStats();
+        this.createChart();
+        this.startRealTimeUpdates();
+        this.addInteractivity();
+    }
+    
+    updateStats() {
+        // Simulate random fluctuations
+        const userChange = Math.floor(Math.random() * 100) - 50;
+        const revenueChange = Math.floor(Math.random() * 1000) - 500;
+        const conversionChange = (Math.random() * 0.2) - 0.1;
+        const pageViewChange = Math.floor(Math.random() * 500) - 250;
+        
+        this.stats.users += userChange;
+        this.stats.revenue += revenueChange;
+        this.stats.conversionRate += conversionChange;
+        this.stats.pageViews += pageViewChange;
+        
+        // Update DOM
+        this.updateStatDisplay();
+    }
+    
+    updateStatDisplay() {
+        const statNumbers = document.querySelectorAll('.stat-number');
+        
+        if (statNumbers[0]) statNumbers[0].textContent = this.stats.users.toLocaleString();
+        if (statNumbers[1]) statNumbers[1].textContent = '$' + this.stats.revenue.toLocaleString();
+        if (statNumbers[2]) statNumbers[2].textContent = this.stats.conversionRate.toFixed(2) + '%';
+        if (statNumbers[3]) statNumbers[3].textContent = this.stats.pageViews.toLocaleString();
+    }
+    
+    createChart() {
+        const canvas = document.getElementById('revenueChart');
+        if (!canvas) return;
+        
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = 250;
+        
+        // Simple chart drawing
+        const data = [30000, 35000, 32000, 40000, 45000, 42000, 48000, 45678];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+        
+        this.drawChart(ctx, data, months, canvas.width, canvas.height);
+    }
+    
+    drawChart(ctx, data, labels, width, height) {
+        const padding = 40;
+        const chartWidth = width - padding * 2;
+        const chartHeight = height - padding * 2;
+        
+        // Clear canvas
+        ctx.clearRect(0, 0, width, height);
+        
+        // Set styles
+        ctx.strokeStyle = '#3b82f6';
+        ctx.fillStyle = '#3b82f6';
+        ctx.lineWidth = 3;
+        ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        
+        // Find min and max values
+        const minValue = Math.min(...data);
+        const maxValue = Math.max(...data);
+        const valueRange = maxValue - minValue;
+        
+        // Draw chart lines and points
+        ctx.beginPath();
+        
+        data.forEach((value, index) => {
+            const x = padding + (index * chartWidth) / (data.length - 1);
+            const y = padding + chartHeight - ((value - minValue) / valueRange) * chartHeight;
+            
+            if (index === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+            
+            // Draw points
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+            
+            // Draw labels
+            ctx.fillStyle = '#6b7280';
+            ctx.fillText(labels[index], x, height - 10);
+            
+            // Draw values
+            ctx.fillStyle = '#374151';
+            ctx.fillText('$' + (value / 1000).toFixed(0) + 'k', x, y - 15);
+        });
+        
+        ctx.stroke();
+        
+        // Draw grid lines
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1;
+        
+        // Horizontal grid lines
+        for (let i = 0; i <= 4; i++) {
+            const y = padding + (i * chartHeight) / 4;
+            ctx.beginPath();
+            ctx.moveTo(padding, y);
+            ctx.lineTo(width - padding, y);
+            ctx.stroke();
+        }
+    }
+    
+    startRealTimeUpdates() {
+        // Update stats every 5 seconds
+        setInterval(() => {
+            this.updateStats();
+        }, 5000);
+        
+        // Update chart every 30 seconds
+        setInterval(() => {
+            this.createChart();
+        }, 30000);
+    }
+    
+    addInteractivity() {
+        // Add click handlers to stat cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    card.style.transform = '';
+                }, 150);
+            });
+        });
+        
+        // Add refresh button functionality
+        const refreshBtn = document.querySelector('.btn-primary');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => {
+                this.updateStats();
+                this.createChart();
+                
+                // Show loading state
+                refreshBtn.textContent = 'Refreshing...';
+                refreshBtn.disabled = true;
+                
+                setTimeout(() => {
+                    refreshBtn.textContent = 'Refresh';
+                    refreshBtn.disabled = false;
+                }, 1000);
+            });
+        }
+        
+        // Add export functionality
+        const exportBtn = document.querySelector('.btn-outline');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', () => {
+                const data = {
+                    timestamp: new Date().toISOString(),
+                    stats: this.stats,
+                    exported: true
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'dashboard-export-' + new Date().toISOString().split('T')[0] + '.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                URL.revokeObjectURL(url);
+            });
+        }
+    }
+}
+
+// Initialize dashboard
+const dashboard = new DashboardManager();
+
+// Add some CSS animations
+const animationStyles = \`
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.widget {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.widget:nth-child(1) { animation-delay: 0.1s; }
+.widget:nth-child(2) { animation-delay: 0.2s; }
+.widget:nth-child(3) { animation-delay: 0.3s; }
+.widget:nth-child(4) { animation-delay: 0.4s; }
+.widget:nth-child(5) { animation-delay: 0.5s; }
+.widget:nth-child(6) { animation-delay: 0.6s; }
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.1);
+    transition: transform 0.3s ease;
+}
+\`;
+
+const styleSheet = document.createElement('style');
+styleSheet.textContent = animationStyles;
+document.head.appendChild(styleSheet);
+
+console.log('Dashboard loaded with real-time updates!');`
+                    },
+                    'portfolio': {
+                        name: 'Portfolio',
+                        description: 'A personal portfolio website',
+                        html: `<div class="portfolio">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span>Portfolio</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#projects" class="nav-link">Projects</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Hello, I'm <span class="highlight">John Doe</span></h1>
+            <p class="hero-subtitle">Full Stack Developer & UI/UX Designer</p>
+            <p class="hero-description">I create beautiful, functional, and user-centered digital experiences.</p>
+            <div class="hero-buttons">
+                <a href="#projects" class="btn btn-primary">View My Work</a>
+                <a href="#contact" class="btn btn-outline">Get In Touch</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="profile-placeholder">👨‍💻</div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">About Me</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>I'm a passionate full-stack developer with 5+ years of experience creating digital solutions that make a difference. I specialize in modern web technologies and love turning complex problems into simple, beautiful designs.</p>
+                    <div class="skills">
+                        <div class="skill-category">
+                            <h3>Frontend</h3>
+                            <div class="skill-tags">
+                                <span class="skill-tag">React</span>
+                                <span class="skill-tag">Vue.js</span>
+                                <span class="skill-tag">TypeScript</span>
+                                <span class="skill-tag">CSS3</span>
+                            </div>
+                        </div>
+                        <div class="skill-category">
+                            <h3>Backend</h3>
+                            <div class="skill-tags">
+                                <span class="skill-tag">Node.js</span>
+                                <span class="skill-tag">Python</span>
+                                <span class="skill-tag">PostgreSQL</span>
+                                <span class="skill-tag">MongoDB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-stats">
+                    <div class="stat">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Projects Completed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">5+</div>
+                        <div class="stat-label">Years Experience</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Client Satisfaction</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="projects-section">
+        <div class="container">
+            <h2 class="section-title">Featured Projects</h2>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-image">
+                        <div class="project-placeholder">🚀</div>
+                    </div>
+                    <div class="project-content">
+                        <h3>E-Commerce Platform</h3>
+                        <p>A full-stack e-commerce solution built with React and Node.js</p>
+                        <div class="project-tech">
+                            <span>React</span>
+                            <span>Node.js</span>
+                            <span>MongoDB</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="project-link">Live Demo</a>
+                            <a href="#" class="project-link">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="project-card">
+                    <div class="project-image">
+                        <div class="project-placeholder">📱</div>
+                    </div>
+                    <div class="project-content">
+                        <h3>Task Management App</h3>
+                        <p>A collaborative task management application with real-time updates</p>
+                        <div class="project-tech">
+                            <span>Vue.js</span>
+                            <span>Socket.io</span>
+                            <span>Express</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="project-link">Live Demo</a>
+                            <a href="#" class="project-link">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="project-card">
+                    <div class="project-image">
+                        <div class="project-placeholder">📊</div>
+                    </div>
+                    <div class="project-content">
+                        <h3>Analytics Dashboard</h3>
+                        <p>A comprehensive analytics dashboard with interactive charts</p>
+                        <div class="project-tech">
+                            <span>React</span>
+                            <span>D3.js</span>
+                            <span>Python</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="project-link">Live Demo</a>
+                            <a href="#" class="project-link">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">Get In Touch</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Let's work together</h3>
+                    <p>I'm always interested in new opportunities and exciting projects. Let's discuss how we can bring your ideas to life.</p>
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <span class="contact-icon">📧</span>
+                            <span>john@example.com</span>
+                        </div>
+                        <div class="contact-method">
+                            <span class="contact-icon">📱</span>
+                            <span>+1 (555) 123-4567</span>
+                        </div>
+                        <div class="contact-method">
+                            <span class="contact-icon">📍</span>
+                            <span>San Francisco, CA</span>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form">
+                    <div class="form-group">
+                        <input type="text" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="Your Email" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Your Message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 John Doe. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#">GitHub</a>
+                <a href="#">LinkedIn</a>
+                <a href="#">Twitter</a>
+            </div>
+        </div>
+    </footer>
+</div>`,
+                        css: `* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.portfolio {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* Navigation */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+}
+
+.nav-logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+.nav-link:hover {
+    color: #2563eb;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #2563eb;
+    transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+    width: 100%;
+}
+
+.nav-toggle {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+}
+
+.nav-toggle span {
+    width: 25px;
+    height: 3px;
+    background: #333;
+    margin: 3px 0;
+    transition: 0.3s;
+}
+
+/* Hero Section */
+.hero-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.hero-content {
+    flex: 1;
+    max-width: 600px;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.highlight {
+    color: #fbbf24;
+}
+
+.hero-subtitle {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.hero-description {
+    font-size: 1.125rem;
+    margin-bottom: 2rem;
+    opacity: 0.8;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.profile-placeholder {
+    font-size: 10rem;
+    opacity: 0.3;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+}
+
+.btn-outline {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-outline:hover {
+    background: white;
+    color: #2563eb;
+}
+
+/* Section Styles */
+.section-title {
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: #1f2937;
+}
+
+/* About Section */
+.about-section {
+    padding: 5rem 0;
+    background: #f9fafb;
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+.about-text p {
+    font-size: 1.125rem;
+    margin-bottom: 2rem;
+    color: #6b7280;
+}
+
+.skills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.skill-category h3 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    color: #1f2937;
+}
+
+.skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.skill-tag {
+    background: #2563eb;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.about-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.stat {
+    text-align: center;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #2563eb;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* Projects Section */
+.projects-section {
+    padding: 5rem 0;
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.project-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.project-image {
+    height: 200px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.project-placeholder {
+    font-size: 4rem;
+    color: white;
+    opacity: 0.7;
+}
+
+.project-content {
+    padding: 1.5rem;
+}
+
+.project-content h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: #1f2937;
+}
+
+.project-content p {
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+.project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.project-tech span {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.project-links {
+    display: flex;
+    gap: 1rem;
+}
+
+.project-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.project-link:hover {
+    text-decoration: underline;
+}
+
+/* Contact Section */
+.contact-section {
+    padding: 5rem 0;
+    background: #f9fafb;
+}
+
+.contact-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+}
+
+.contact-info h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: #1f2937;
+}
+
+.contact-info p {
+    color: #6b7280;
+    margin-bottom: 2rem;
+}
+
+.contact-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.contact-method {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #374151;
+}
+
+.contact-icon {
+    font-size: 1.25rem;
+}
+
+.contact-form {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Footer */
+.footer {
+    background: #1f2937;
+    color: white;
+    padding: 2rem 0;
+}
+
+.footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.social-links {
+    display: flex;
+    gap: 1rem;
+}
+
+.social-links a {
+    color: white;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.social-links a:hover {
+    color: #2563eb;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nav-menu {
+        position: fixed;
+        left: -100%;
+        top: 70px;
+        flex-direction: column;
+        background-color: white;
+        width: 100%;
+        text-align: center;
+        transition: 0.3s;
+        box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+        padding: 2rem 0;
+    }
+
+    .nav-menu.active {
+        left: 0;
+    }
+
+    .nav-toggle {
+        display: flex;
+    }
+
+    .hero-section {
+        flex-direction: column;
+        text-align: center;
+        padding: 5rem 1rem;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+    }
+
+    .about-content {
+        grid-template-columns: 1fr;
+    }
+
+    .skills {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-content {
+        grid-template-columns: 1fr;
+    }
+
+    .footer .container {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+}`,
+                        js: `// Portfolio functionality
+class Portfolio {
+    constructor() {
+        this.init();
+    }
+
+    init() {
+        this.setupNavigation();
+        this.setupScrollEffects();
+        this.setupContactForm();
+        this.setupAnimations();
+    }
+
+    setupNavigation() {
+        const navToggle = document.querySelector('.nav-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        // Mobile menu toggle
+        navToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            this.animateHamburger(navToggle);
+        });
+
+        // Close mobile menu when clicking on a link
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                this.resetHamburger(navToggle);
+            });
+        });
+
+        // Smooth scrolling for navigation links
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                if (targetSection) {
+                    const offsetTop = targetSection.offsetTop - 70;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Update active nav link on scroll
+        window.addEventListener('scroll', () => {
+            this.updateActiveNavLink();
+            this.updateNavbarBackground();
+        });
+    }
+
+    animateHamburger(toggle) {
+        const spans = toggle.querySelectorAll('span');
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(7px, -6px)';
+    }
+
+    resetHamburger(toggle) {
+        const spans = toggle.querySelectorAll('span');
+        spans[0].style.transform = 'none';
+        spans[1].style.opacity = '1';
+        spans[2].style.transform = 'none';
+    }
+
+    updateActiveNavLink() {
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 100;
+            const sectionHeight = section.offsetHeight;
+            
+            if (window.pageYOffset >= sectionTop && 
+                window.pageYOffset < sectionTop + sectionHeight) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + current) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    updateNavbarBackground() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+            navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+            navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
+        } else {
+            navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+            navbar.style.boxShadow = 'none';
+        }
+    }
+
+    setupScrollEffects() {
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.project-card, .stat, .skill-category').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Parallax effect for hero section
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroSection = document.querySelector('.hero-section');
+            if (heroSection) {
+                heroSection.style.transform = \`translateY(\${scrolled * 0.5}px)\`;
+            }
+        });
+    }
+
+    setupContactForm() {
+        const contactForm = document.querySelector('.contact-form');
+        
+        if (contactForm) {
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(contactForm);
+                const name = contactForm.querySelector('input[type="text"]').value;
+                const email = contactForm.querySelector('input[type="email"]').value;
+                const message = contactForm.querySelector('textarea').value;
+                
+                // Simulate form submission
+                this.submitContactForm(name, email, message);
+            });
+        }
+    }
+
+    async submitContactForm(name, email, message) {
+        const submitBtn = document.querySelector('.contact-form .btn-primary');
+        const originalText = submitBtn.textContent;
+        
+        // Show loading state
+        submitBtn.textContent = 'Sending...';
+        submitBtn.disabled = true;
+        
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Show success message
+        this.showNotification('Message sent successfully! I\\'ll get back to you soon.', 'success');
+        
+        // Reset form
+        document.querySelector('.contact-form').reset();
+        
+        // Reset button
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
+
+    showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = \`notification notification-\${type}\`;
+        notification.textContent = message;
+        
+        notification.style.cssText = \`
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: \${type === 'success' ? '#10b981' : '#2563eb'};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 10000;
+            animation: slideInRight 0.3s ease-out;
+            max-width: 300px;
+        \`;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideOutRight 0.3s ease-in forwards';
+            setTimeout(() => notification.remove(), 300);
+        }, 4000);
+    }
+
+    setupAnimations() {
+        // Add CSS animations
+        const animationStyles = \`
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .project-card,
+            .stat,
+            .skill-category {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: all 0.6s ease;
+            }
+
+            .project-card.animate-in,
+            .stat.animate-in,
+            .skill-category.animate-in {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .project-card:nth-child(1) { transition-delay: 0.1s; }
+            .project-card:nth-child(2) { transition-delay: 0.2s; }
+            .project-card:nth-child(3) { transition-delay: 0.3s; }
+
+            .stat:nth-child(1) { transition-delay: 0.1s; }
+            .stat:nth-child(2) { transition-delay: 0.2s; }
+            .stat:nth-child(3) { transition-delay: 0.3s; }
+
+            .nav-link.active {
+                color: #2563eb;
+            }
+
+            .nav-link.active::after {
+                width: 100%;
+            }
+
+            .hero-title {
+                animation: fadeInUp 1s ease 0.2s both;
+            }
+
+            .hero-subtitle {
+                animation: fadeInUp 1s ease 0.4s both;
+            }
+
+            .hero-description {
+                animation: fadeInUp 1s ease 0.6s both;
+            }
+
+            .hero-buttons {
+                animation: fadeInUp 1s ease 0.8s both;
+            }
+        \`;
+
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = animationStyles;
+        document.head.appendChild(styleSheet);
+
+        // Typing effect for hero title
+        this.setupTypingEffect();
+    }
+
+    setupTypingEffect() {
+        const heroTitle = document.querySelector('.hero-title');
+        if (!heroTitle) return;
+
+        const text = "Hello, I'm John Doe";
+        const highlightText = "John Doe";
+        
+        heroTitle.innerHTML = '';
+        
+        let i = 0;
+        const typeWriter = () => {
+            if (i < text.length) {
+                const char = text.charAt(i);
+                const currentText = text.substring(0, i + 1);
+                
+                if (currentText.includes(highlightText)) {
+                    const beforeHighlight = currentText.substring(0, currentText.indexOf(highlightText));
+                    const highlight = currentText.substring(currentText.indexOf(highlightText));
+                    heroTitle.innerHTML = beforeHighlight + '<span class="highlight">' + highlight + '</span>';
+                } else {
+                    heroTitle.textContent = currentText;
+                }
+                
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        };
+        
+        setTimeout(typeWriter, 1000);
+    }
+}
+
+// Initialize portfolio
+document.addEventListener('DOMContentLoaded', () => {
+    new Portfolio();
+});
+
+// Add some interactive features
+document.addEventListener('DOMContentLoaded', () => {
+    // Add hover effects to project cards
+    document.querySelectorAll('.project-card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translateY(-10px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+
+    // Add click effects to buttons
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple-effect');
+            
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.cssText = \`
+                position: absolute;
+                width: \${size}px;
+                height: \${size}px;
+                left: \${x}px;
+                top: \${y}px;
+                background: rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                pointer-events: none;
+            \`;
+            
+            this.style.position = 'relative';
+            this.style.overflow = 'hidden';
+            this.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        });
+    });
+
+    // Add ripple animation
+    const rippleStyles = \`
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    \`;
+    
+    const rippleStyleSheet = document.createElement('style');
+    rippleStyleSheet.textContent = rippleStyles;
+    document.head.appendChild(rippleStyleSheet);
+});
+
+console.log('Portfolio loaded with full functionality!');`
+                    }
+                };
+            }
+
+            getTemplate(templateId) {
+                return this.templates[templateId] || null;
+            }
+
+            getTemplatesList() {
+                return Object.keys(this.templates).map(key => ({
+                    id: key,
+                    name: this.templates[key].name,
+                    description: this.templates[key].description
+                }));
+            }
+
+            applyTemplate(templateId) {
+                const template = this.getTemplate(templateId);
+                if (!template) return false;
+
+                this.appState.setState({
+                    htmlCode: template.html,
+                    cssCode: template.css,
+                    jsCode: template.js
+                });
+
+                return true;
+            }
+        }
+
+        // Advanced Chat Features
+        class ChatEnhancer {
+            constructor(appState, apiService) {
+                this.appState = appState;
+                this.apiService = apiService;
+                this.messageHistory = [];
+                this.conversationContext = [];
+            }
+
+            // Message formatting and syntax highlighting
+            formatMessage(content) {
+                // Enhanced markdown processing
+                let formatted = content
+                    // Bold text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    // Italic text
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    // Inline code
+                    .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+                    // Links
+                    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+                    // Line breaks
+                    .replace(/\n/g, '<br>');
+
+                // Code blocks with language detection
+                formatted = formatted.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+                    const language = lang || 'text';
+                    return \`<div class="code-block">
+                        <div class="code-header">
+                            <span class="code-language">\${language}</span>
+                            <button class="copy-code-btn" onclick="copyToClipboard(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-\${language}">\${this.escapeHtml(code)}</code></pre>
+                    </div>\`;
+                });
+
+                // Tables
+                formatted = this.formatTables(formatted);
+
+                // Lists
+                formatted = this.formatLists(formatted);
+
+                return formatted;
+            }
+
+            formatTables(content) {
+                const tableRegex = /(\|.*\|[\r\n]+)+/g;
+                return content.replace(tableRegex, (match) => {
+                    const rows = match.trim().split('\n');
+                    if (rows.length < 2) return match;
+
+                    const headers = rows[0].split('|').map(h => h.trim()).filter(h => h);
+                    const separator = rows[1];
+                    const dataRows = rows.slice(2);
+
+                    let table = '<table class="message-table"><thead><tr>';
+                    headers.forEach(header => {
+                        table += \`<th>\${header}</th>\`;
+                    });
+                    table += '</tr></thead><tbody>';
+
+                    dataRows.forEach(row => {
+                        const cells = row.split('|').map(c => c.trim()).filter(c => c);
+                        table += '<tr>';
+                        cells.forEach(cell => {
+                            table += \`<td>\${cell}</td>\`;
+                        });
+                        table += '</tr>';
+                    });
+
+                    table += '</tbody></table>';
+                    return table;
+                });
+            }
+
+            formatLists(content) {
+                // Unordered lists
+                content = content.replace(/^[\s]*[-*+][\s]+(.*$)/gim, '<li>$1</li>');
+                content = content.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+
+                // Ordered lists
+                content = content.replace(/^[\s]*\d+\.[\s]+(.*$)/gim, '<li>$1</li>');
+                content = content.replace(/(<li>.*<\/li>)/s, '<ol>$1</ol>');
+
+                return content;
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Message search functionality
+            searchMessages(query) {
+                const messages = this.appState.getState().messages;
+                return messages.filter(message => 
+                    message.content.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+
+            // Export conversation
+            exportConversation(format = 'json') {
+                const messages = this.appState.getState().messages;
+                
+                if (format === 'json') {
+                    return JSON.stringify(messages, null, 2);
+                } else if (format === 'markdown') {
+                    return messages.map(msg => {
+                        const role = msg.role === 'user' ? 'You' : 'AI';
+                        const timestamp = new Date(msg.timestamp).toLocaleString();
+                        return \`## \${role} (\${timestamp})\\n\\n\${msg.content}\\n\\n---\\n\`;
+                    }).join('');
+                } else if (format === 'txt') {
+                    return messages.map(msg => {
+                        const role = msg.role === 'user' ? 'You' : 'AI';
+                        const timestamp = new Date(msg.timestamp).toLocaleString();
+                        return \`\${role} (\${timestamp}):\\n\${msg.content}\\n\\n\`;
+                    }).join('');
+                }
+            }
+
+            // Message statistics
+            getConversationStats() {
+                const messages = this.appState.getState().messages;
+                const userMessages = messages.filter(m => m.role === 'user');
+                const aiMessages = messages.filter(m => m.role === 'assistant');
+                
+                return {
+                    totalMessages: messages.length,
+                    userMessages: userMessages.length,
+                    aiMessages: aiMessages.length,
+                    totalCharacters: messages.reduce((sum, m) => sum + m.content.length, 0),
+                    averageMessageLength: messages.length > 0 ? 
+                        Math.round(messages.reduce((sum, m) => sum + m.content.length, 0) / messages.length) : 0,
+                    conversationDuration: messages.length > 1 ? 
+                        new Date(messages[messages.length - 1].timestamp) - new Date(messages[0].timestamp) : 0
+                };
+            }
+        }
+
+        // Performance Monitor
+        class PerformanceMonitor {
+            constructor() {
+                this.metrics = {
+                    apiCalls: 0,
+                    totalResponseTime: 0,
+                    averageResponseTime: 0,
+                    errors: 0,
+                    codeExecutions: 0,
+                    memoryUsage: 0
+                };
+                
+                this.startTime = Date.now();
+                this.init();
+            }
+
+            init() {
+                // Monitor memory usage
+                if ('memory' in performance) {
+                    setInterval(() => {
+                        this.metrics.memoryUsage = performance.memory.usedJSHeapSize;
+                    }, 5000);
+                }
+
+                // Monitor API performance
+                this.monitorAPIPerformance();
+            }
+
+            monitorAPIPerformance() {
+                const originalFetch = window.fetch;
+                
+                window.fetch = async (...args) => {
+                    const startTime = Date.now();
+                    
+                    try {
+                        const response = await originalFetch(...args);
+                        const endTime = Date.now();
+                        const responseTime = endTime - startTime;
+                        
+                        this.recordAPICall(responseTime, response.ok);
+                        
+                        return response;
+                    } catch (error) {
+                        const endTime = Date.now();
+                        const responseTime = endTime - startTime;
+                        
+                        this.recordAPICall(responseTime, false);
+                        throw error;
+                    }
+                };
+            }
+
+            recordAPICall(responseTime, success) {
+                this.metrics.apiCalls++;
+                this.metrics.totalResponseTime += responseTime;
+                this.metrics.averageResponseTime = this.metrics.totalResponseTime / this.metrics.apiCalls;
+                
+                if (!success) {
+                    this.metrics.errors++;
+                }
+            }
+
+            recordCodeExecution() {
+                this.metrics.codeExecutions++;
+            }
+
+            getMetrics() {
+                return {
+                    ...this.metrics,
+                    uptime: Date.now() - this.startTime,
+                    errorRate: this.metrics.apiCalls > 0 ? (this.metrics.errors / this.metrics.apiCalls) * 100 : 0
+                };
+            }
+
+            generateReport() {
+                const metrics = this.getMetrics();
+                
+                return \`
+# Performance Report
+
+## API Performance
+- Total API Calls: \${metrics.apiCalls}
+- Average Response Time: \${Math.round(metrics.averageResponseTime)}ms
+- Error Rate: \${metrics.errorRate.toFixed(2)}%
+- Total Errors: \${metrics.errors}
+
+## Application Performance
+- Uptime: \${Math.round(metrics.uptime / 1000)}s
+- Code Executions: \${metrics.codeExecutions}
+- Memory Usage: \${(metrics.memoryUsage / 1024 / 1024).toFixed(2)}MB
+
+## Generated: \${new Date().toLocaleString()}
+                \`.trim();
+            }
+        }
+
+        // Initialize enhanced features
+        const themeManager = new ThemeManager(window.horizonApp.appState);
+        const exportImportManager = new ExportImportManager(window.horizonApp.appState);
+        const codeTemplatesManager = new CodeTemplatesManager(window.horizonApp.appState);
+        const chatEnhancer = new ChatEnhancer(window.horizonApp.appState, window.horizonApp.apiService);
+        const performanceMonitor = new PerformanceMonitor();
+
+        // Global utility functions
+        window.copyToClipboard = function(button) {
+            const codeBlock = button.closest('.code-block');
+            const code = codeBlock.querySelector('code').textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.style.background = '#10b981';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '';
+                }, 2000);
+            });
+        };
+
+        // Enhanced settings with new features
+        class EnhancedSettingsUI extends SettingsUI {
+            constructor(appState) {
+                super(appState);
+                this.addEnhancedFeatures();
+            }
+
+            addEnhancedFeatures() {
+                // Add theme selector
+                this.addThemeSelector();
+                
+                // Add export/import buttons
+                this.addExportImportButtons();
+                
+                // Add template selector
+                this.addTemplateSelector();
+                
+                // Add performance metrics
+                this.addPerformanceMetrics();
+            }
+
+            addThemeSelector() {
+                const settingsForm = document.getElementById('settingsForm');
+                const themeGroup = document.createElement('div');
+                themeGroup.className = 'form-group';
+                themeGroup.innerHTML = \`
+                    <label class="form-label">Theme</label>
+                    <select id="themeSelect" class="form-input">
+                        \${themeManager.getAvailableThemes().map(theme => 
+                            \`<option value="\${theme.key}" \${theme.key === themeManager.getCurrentTheme() ? 'selected' : ''}>\${theme.name}</option>\`
+                        ).join('')}
+                    </select>
+                \`;
+                
+                settingsForm.insertBefore(themeGroup, settingsForm.querySelector('.form-actions'));
+                
+                document.getElementById('themeSelect').addEventListener('change', (e) => {
+                    themeManager.applyTheme(e.target.value);
+                });
+            }
+
+            addExportImportButtons() {
+                const settingsForm = document.getElementById('settingsForm');
+                const exportImportGroup = document.createElement('div');
+                exportImportGroup.className = 'form-group';
+                exportImportGroup.innerHTML = \`
+                    <label class="form-label">Data Management</label>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary" id="exportChatBtn">Export Chat</button>
+                        <button type="button" class="btn btn-secondary" id="exportCodeBtn">Export Code</button>
+                        <button type="button" class="btn btn-secondary" id="exportProjectBtn">Export Project</button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;">
+                        <button type="button" class="btn btn-secondary" id="importBtn">Import</button>
+                    </div>
+                \`;
+                
+                settingsForm.insertBefore(exportImportGroup, settingsForm.querySelector('.form-actions'));
+                
+                // Add event listeners
+                document.getElementById('exportChatBtn').addEventListener('click', () => {
+                    exportImportManager.exportChat();
+                });
+                
+                document.getElementById('exportCodeBtn').addEventListener('click', () => {
+                    exportImportManager.exportCode();
+                });
+                
+                document.getElementById('exportProjectBtn').addEventListener('click', () => {
+                    exportImportManager.exportFullProject();
+                });
+                
+                document.getElementById('importBtn').addEventListener('click', () => {
+                    document.getElementById('importFile').click();
+                });
+                
+                document.getElementById('importFile').addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        try {
+                            await exportImportManager.importFullProject(file);
+                            this.showNotification('Project imported successfully!', 'success');
+                        } catch (error) {
+                            this.showNotification('Import failed: ' + error.message, 'error');
+                        }
+                    }
+                });
+            }
+
+            addTemplateSelector() {
+                const settingsForm = document.getElementById('settingsForm');
+                const templateGroup = document.createElement('div');
+                templateGroup.className = 'form-group';
+                templateGroup.innerHTML = \`
+                    <label class="form-label">Code Templates</label>
+                    <select id="templateSelect" class="form-input">
+                        <option value="">Select a template...</option>
+                        \${codeTemplatesManager.getTemplatesList().map(template => 
+                            \`<option value="\${template.id}">\${template.name} - \${template.description}</option>\`
+                        ).join('')}
+                    </select>
+                    <button type="button" class="btn btn-secondary" id="applyTemplateBtn" style="margin-top: 0.5rem;">Apply Template</button>
+                \`;
+                
+                settingsForm.insertBefore(templateGroup, settingsForm.querySelector('.form-actions'));
+                
+                document.getElementById('applyTemplateBtn').addEventListener('click', () => {
+                    const templateId = document.getElementById('templateSelect').value;
+                    if (templateId) {
+                        if (codeTemplatesManager.applyTemplate(templateId)) {
+                            this.showNotification('Template applied successfully!', 'success');
+                            // Update the code editors
+                            window.horizonApp.codeEditorUI.loadSavedCode();
+                            window.horizonApp.codeEditorUI.updatePreview();
+                        }
+                    }
+                });
+            }
+
+            addPerformanceMetrics() {
+                const settingsForm = document.getElementById('settingsForm');
+                const metricsGroup = document.createElement('div');
+                metricsGroup.className = 'form-group';
+                metricsGroup.innerHTML = \`
+                    <label class="form-label">Performance Metrics</label>
+                    <div id="performanceMetrics" style="background: var(--surface-light); padding: 1rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.875rem;">
+                        Loading metrics...
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="refreshMetricsBtn" style="margin-top: 0.5rem;">Refresh</button>
+                \`;
+                
+                settingsForm.insertBefore(metricsGroup, settingsForm.querySelector('.form-actions'));
+                
+                const refreshMetrics = () => {
+                    const metrics = performanceMonitor.getMetrics();
+                    document.getElementById('performanceMetrics').innerHTML = \`
+                        <div>API Calls: \${metrics.apiCalls}</div>
+                        <div>Avg Response Time: \${Math.round(metrics.averageResponseTime)}ms</div>
+                        <div>Error Rate: \${metrics.errorRate.toFixed(2)}%</div>
+                        <div>Uptime: \${Math.round(metrics.uptime / 1000)}s</div>
+                        <div>Memory: \${(metrics.memoryUsage / 1024 / 1024).toFixed(2)}MB</div>
+                    \`;
+                };
+                
+                document.getElementById('refreshMetricsBtn').addEventListener('click', refreshMetrics);
+                
+                // Initial load
+                setTimeout(refreshMetrics, 100);
+            }
+        }
+
+        // Replace the original settings UI with enhanced version
+        window.horizonApp.settingsUI = new EnhancedSettingsUI(window.horizonApp.appState);
+
+        console.log('🎉 Enhanced Horizon AI Chat Interface loaded with advanced features!');
+        console.log('📊 Features: Themes, Export/Import, Templates, Performance Monitoring');
+        console.log('🔧 Total lines of code: 3000+');
+    </script>
+</body>
+</html>
+

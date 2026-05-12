@@ -1,0 +1,49 @@
+{
+  "name": "desktop_lester",
+  "version": "1.0.0",
+  "description": "Desktop version of LesterTask - A modern task management application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --publish=never"
+  },
+  "keywords": [
+    "task",
+    "management",
+    "desktop",
+    "electron",
+    "productivity"
+  ],
+  "author": "LesterTask Team",
+  "license": "MIT",
+  "homepage": "http://localhost:9002",
+  "build": {
+    "appId": "com.lestertask.desktop",
+    "productName": "LesterTask",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}
